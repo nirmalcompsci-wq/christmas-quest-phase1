@@ -26,3 +26,7 @@ The Supabase service-role key must remain server-side in Netlify environment var
 - No live Google Maps tiles or directions yet; registered coordinates and distance-to-target are used.
 - No world-anchored AR. Gem reveal is a GPS-triggered visual overlay.
 - Phase 2 camera streaming and TV spectator dashboard are not included.
+
+
+## Google Maps
+Set `GOOGLE_MAPS_API_KEY` in Netlify environment variables. The `/\.netlify/functions/map-config` endpoint supplies the browser key to the Maps JavaScript loader. A browser Maps key is public by design: restrict it in Google Cloud to the production site HTTP referrer and Maps JavaScript API. Admin can tap the map to select a hiding spot; player map shows the registered exploration locations.
