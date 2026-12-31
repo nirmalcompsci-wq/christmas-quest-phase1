@@ -30,3 +30,9 @@ The Supabase service-role key must remain server-side in Netlify environment var
 
 ## Google Maps
 Set `GOOGLE_MAPS_API_KEY` in Netlify environment variables. The `/\.netlify/functions/map-config` endpoint supplies the browser key to the Maps JavaScript loader. A browser Maps key is public by design: restrict it in Google Cloud to the production site HTTP referrer and Maps JavaScript API. Admin can tap the map to select a hiding spot; player map shows the registered exploration locations.
+
+
+## WebXR AR integration (V5)
+The player search screen now launches the previously tested Three.js/WebXR immersive AR flow. It requests the `hit-test` feature, displays a ground-surface reticle, places a 3D gem on the detected surface with the first AR tap, and collects it only when the player aims at and taps the 3D gem. The app's old emoji overlay and tap-to-collect popup path have been removed. Browser `alert()` calls have been replaced with inline status notices.
+
+AR requires HTTPS, Chrome/WebXR immersive-ar support, and ARCore. The GPS check gates AR launch within 5 m and collection still requires three qualifying GPS readings. The AR surface placement is local to the current AR session; it is not a persistent geospatial anchor shared across devices or visits. Depth occlusion remains optional/experimental.
