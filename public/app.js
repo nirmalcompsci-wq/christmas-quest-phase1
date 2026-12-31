@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id);
+const $=selector=>document.querySelector(selector);
 let S={players:{MCU:[],HP:[]},locations:[],questions:{MCU:[],HP:[]},scores:{MCU:0,HP:0},turns:{MCU:0,HP:0},collections:[],settings:{radiusMeters:15,maxAccuracyMeters:5,requiredReadings:3}};
 let page="home",pin="",team="MCU",playerTeam="MCU",mapTeam="MCU",player="",difficulty="Easy",locationId="",lastPosition=null,good=0,watch=null,activeGem="",holdTimer=null;
 const defaults=["💎","🐍","🎭"];
