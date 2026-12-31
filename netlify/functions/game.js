@@ -34,7 +34,7 @@ exports.handler = async event => {
       const t=s.activeTurn,l=(s.locations||[]).find(x=>x.id===t?.locationId),p=b.position;
       if(!t||t.status!=="searching"||!l||!p)return reply(409,{error:"No valid active search"});
       const d=dist({lat:p.lat,lon:p.lon},{lat:l.lat,lon:l.lon}),cfg=s.settings||{radiusMeters:15,maxAccuracyMeters:5,requiredReadings:3};
-      if(d>cfg.radiusMeters||b.accuracy>cfg.maxAccuracyMeters||b.goodReadings<cfg.requiredReadings)return reply(403,{error:"GPS collection conditions not met",distance:Math.round(d)});
+      if(d>cfg.radiusMeters)return reply(403,{error:"You are outside the registered search area. Move closer to the hiding location and try again.",distance:Math.round(d)});
       const gemName=String(t.gem||"");
       const owner=/Stone/i.test(gemName)?"MCU":/Diary|Ring|Locket|Cup|Diadem|Nagini|Harry Potter/i.test(gemName)?"HP":null;
       if(owner)s.scores[owner]=(s.scores[owner]||0)+100;
