@@ -1,0 +1,28 @@
+# Christmas Quest Phase 1
+
+Mobile-first cloud-backed application starter.
+
+## Setup
+1. Create a Supabase project.
+2. Run `supabase/schema.sql` in Supabase SQL Editor.
+3. Deploy this folder to Netlify.
+4. Add Netlify environment variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PIN`.
+5. Open the HTTPS URL in Android Chrome and allow precise location.
+
+The Supabase service-role key must remain server-side in Netlify environment variables. Never put it in browser code.
+
+## Included
+- Player/team registration
+- GPS location capture and proximity checks
+- One XML import format for MCU and HP questions
+- Gem assignment and 3-second collection interaction
+- Persistent team scores and reset
+- PWA-ready mobile interface
+
+## Limitations in this first implementation
+- GPS is approximate, not inch-accurate or tamper-proof.
+- Gem uploads currently preview locally; cloud image storage is a next integration step.
+- The app uses a shared Admin PIN environment variable; proper individual authentication should be added before public use.
+- No live Google Maps tiles or directions yet; registered coordinates and distance-to-target are used.
+- No world-anchored AR. Gem reveal is a GPS-triggered visual overlay.
+- Phase 2 camera streaming and TV spectator dashboard are not included.

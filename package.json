@@ -1,0 +1,1 @@
+{"name":"christmas-quest-phase1","version":"1.0.0","private":true,"scripts":{"dev":"netlify dev","build":"echo ready"},"dependencies":{"@supabase/supabase-js":"^2.49.1"},"devDependencies":{"netlify-cli":"^17.37.2"}}
