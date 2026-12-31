@@ -18,10 +18,26 @@ async function call(action,data={}){const r=await fetch("/.netlify/functions/gam
 async function load(){try{S=(await call("get")).state;$("#connection").textContent="CLOUD CONNECTED"}catch(e){$("#connection").textContent="SETUP REQUIRED";$("#connection").title=e.message}render()}
 function go(p){stopGPS();stopCamera();page=p;render();if(p==="locations")setTimeout(()=>initMap("adminMap",true),80);if(p==="pickLocation")setTimeout(()=>initMap("playerMap",false),80)}
 function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let bhelIntroPlaying=false;
+function startGameWithIntro(){
+  if(bhelIntroPlaying)return;
+  const overlay=document.getElementById("bhelIntro");
+  const video=document.getElementById("bhelIntroVideo");
+  if(!overlay||!video){go("choose");return;}
+  bhelIntroPlaying=true;overlay.style.display="flex";video.currentTime=0;
+  const p=video.play();
+  if(p&&typeof p.catch==="function")p.catch(()=>finishBhelIntro());
+}
+function finishBhelIntro(){
+  const overlay=document.getElementById("bhelIntro"),video=document.getElementById("bhelIntroVideo");
+  if(video){video.pause();video.currentTime=0;}
+  if(overlay)overlay.style.display="none";
+  if(bhelIntroPlaying){bhelIntroPlaying=false;go("choose");}
+}
 function render(){let h="";
-if(page==="home")h=`<section class="card" style="text-align:center;padding:30px"><div style="font-size:62px">💎</div><h1 class="h">CHRISTMAS QUEST</h1><p class="muted">The Great Gem Hunt</p><button class="btn" onclick="go('login')">ADMIN LOGIN</button><button class="btn secondary" onclick="go('score')">TEAM SCOREBOARD</button></section>`;
+if(page==="home")h=`<section class="card" style="text-align:center;padding:30px"><div style="font-size:62px">💎</div><h1 class="h">BHEL TREASURE HUNT</h1><p class="muted">Two Worlds · One Epic Adventure</p><button class="btn" onclick="startGameWithIntro()">▶ START GAME</button><button class="btn secondary" onclick="startGameWithIntro()">▶ REPLAY INTRO & CONTINUE</button><button class="btn secondary" onclick="go('login')">ADMIN LOGIN</button><button class="btn secondary" onclick="go('score')">TEAM SCOREBOARD</button></section>`;
 if(page==="login")h=`<h2 class="h">Admin login</h2><label>Admin PIN</label><input id="pinfield" class="field" type="password" inputmode="numeric"><button class="btn" onclick="login()">Unlock dashboard</button>`;
-if(page==="admin")h=`<h2 class="h">Admin dashboard</h2><div class="grid"><button class="tile" onclick="go('players')">👥<br>Players & teams</button><button class="tile" onclick="go('locations')">📍<br>GPS locations</button><button class="tile" onclick="go('questions')">❓<br>Question XML</button><button class="tile" onclick="go('gems')">💎<br>Gem images</button><button class="tile" onclick="go('settings')">⚙️<br>GPS settings</button><button class="tile" onclick="go('score')">🏆<br>Scoreboard</button></div><button class="btn" onclick="go('choose')">Start / continue game</button><button class="btn secondary" onclick="pin='';go('home')">Lock admin</button>`;
+if(page==="admin")h=`<h2 class="h">Admin dashboard</h2><div class="grid"><button class="tile" onclick="go('players')">👥<br>Players & teams</button><button class="tile" onclick="go('locations')">📍<br>GPS locations</button><button class="tile" onclick="go('questions')">❓<br>Question XML</button><button class="tile" onclick="go('gems')">💎<br>Gem images</button><button class="tile" onclick="go('settings')">⚙️<br>GPS settings</button><button class="tile" onclick="go('score')">🏆<br>Scoreboard</button></div><button class="btn" onclick="startGameWithIntro()">Start / continue game</button><button class="btn secondary" onclick="pin='';go('home')">Lock admin</button>`;
 if(page==="players")h=`<h2 class="h">Players & teams</h2><div class="card"><label>Player name</label><input id="pname" class="field"><label>Team</label><select id="pteam" class="field"><option value="MCU">MCU</option><option value="HP">Wizarding World</option></select><button class="btn" onclick="addPlayer()">Register player</button></div>${["MCU","HP"].map(t=>`<div class="card"><b>${t==="MCU"?"MCU":"Wizarding World"}</b>${(S.players?.[t]||[]).map(n=>`<p>${esc(n)}</p>`).join("")||"<p class='muted'>No players registered</p>"}</div>`).join("")}<button class="btn secondary" onclick="go('admin')">Back</button>`;
 if(page==="locations")h=`<h2 class="h">GPS hiding locations</h2><div class="card"><p class="muted">Tap the map to choose the exact hiding spot. You can also use your current position.</p><div id="adminMap" class="map-panel"></div><label>Location name</label><input id="lname" class="field" placeholder="Garden bench"><p id="mapPicked" class="muted">Tap the map to select a point.</p><button class="btn secondary" onclick="useCurrentAdminPosition()">Use my current location</button><button class="btn" onclick="saveLocation()">Save selected map location</button></div>${(S.locations||[]).map(l=>`<div class="card"><b>${esc(l.name)}</b><p class="muted">${l.lat.toFixed(6)}, ${l.lon.toFixed(6)}</p><button class="btn secondary" onclick="deleteLocation('${l.id}')">Delete location</button></div>`).join("")}<button class="btn secondary" onclick="go('admin')">Back</button>`;
 if(page==="questions")h=`<h2 class="h">Question bank import</h2><div class="card"><input id="xmlfile" class="field" type="file" accept=".xml"><button class="btn" onclick="importXML()">Validate and import</button><p id="xmlmsg" class="muted">One XML file supports both MCU and HP, all four difficulty levels.</p><button class="btn secondary" onclick="template()">Download XML template</button></div><button class="btn secondary" onclick="go('admin')">Back</button>`;
@@ -59,8 +75,8 @@ async function answer(i,correct){
     go("pickLocation");
   }else{
     notify("Incorrect answer. No points awarded and no map revealed. Continue to the next question.");
-    // Keep the current player and team; do not render or initialize the map.
-    go("difficulty");
+    // Return to the game start/continue screen; do not render or initialize a map.
+    go("choose");
   }
 }
 async function verifyAssignmentAdmin(){pin=$("#assignpin").value;try{await call("verify_admin");go("assignSelect")}catch(e){notify(e.message)}}
