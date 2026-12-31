@@ -44,3 +44,4 @@ AR requires HTTPS, Chrome/WebXR immersive-ar support, and ARCore. The GPS check 
 - Question cursors are tracked separately by team and difficulty for the current browser session.
 
 **AR positioning note:** this uses WebXR hit-test surface placement in the player session. It automatically appears on a detected surface after GPS unlock, but it is not yet a persistent GPS/geospatial anchor at the administrator's exact coordinate.
+\n\n## V11 fix\n- Fixed manual gem selection by passing gem names through URL encoding, avoiding apostrophe/quote parsing issues in inline click handlers. Applies to every Infinity Stone and Horcrux.\n\n\n## V12 wrong-answer map behaviour\n- Correct answers open the current team's location map as before.\n- Incorrect answers award no points, do not open either team's map, and return to difficulty selection for the same player/team.\n
