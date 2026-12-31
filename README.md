@@ -36,3 +36,11 @@ Set `GOOGLE_MAPS_API_KEY` in Netlify environment variables. The `/\.netlify/func
 The player search screen now launches the previously tested Three.js/WebXR immersive AR flow. It requests the `hit-test` feature, displays a ground-surface reticle, places a 3D gem on the detected surface with the first AR tap, and collects it only when the player aims at and taps the 3D gem. The app's old emoji overlay and tap-to-collect popup path have been removed. Browser `alert()` calls have been replaced with inline status notices.
 
 AR requires HTTPS, Chrome/WebXR immersive-ar support, and ARCore. The GPS check gates AR launch within 5 m and collection still requires three qualifying GPS readings. The AR surface placement is local to the current AR session; it is not a persistent geospatial anchor shared across devices or visits. Depth occlusion remains optional/experimental.
+
+
+## V6 behaviour updates
+- AR places the gem automatically at the first detected ground surface; the player no longer taps to place it. The player taps the visible 3D gem to collect it.
+- After collection, the same player/team returns to difficulty selection for the next unused question at the selected difficulty.
+- Question cursors are tracked separately by team and difficulty for the current browser session.
+
+**AR positioning note:** this uses WebXR hit-test surface placement in the player session. It automatically appears on a detected surface after GPS unlock, but it is not yet a persistent GPS/geospatial anchor at the administrator's exact coordinate.
