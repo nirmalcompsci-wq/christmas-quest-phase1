@@ -37,8 +37,8 @@ exports.handler = async event => {
       if(d>cfg.radiusMeters)return reply(403,{error:"You are outside the registered search area. Move closer to the hiding location and try again.",distance:Math.round(d)});
       const gemName=String(t.gem||"");
       const owner=/Stone/i.test(gemName)?"MCU":/Diary|Ring|Locket|Cup|Diadem|Nagini|Harry Potter/i.test(gemName)?"HP":null;
-      if(owner)s.scores[owner]=(s.scores[owner]||0)+100;
-      s.collections=[...(s.collections||[]),{player:t.player,team:t.team,gem:t.gem,owner,at:new Date().toISOString()}];s.activeTurn={...t,status:"collected"};
+      const creditedTeam=owner||t.team;
+      s.collections=[...(s.collections||[]),{player:t.player,team:creditedTeam,owner:creditedTeam,collectedByTeam:t.team,gem:t.gem,at:new Date().toISOString()}];s.activeTurn={...t,status:"collected"};
     } else if(b.action==="set_settings"){
       s.settings={radiusMeters:Math.max(5,Math.min(30,+b.radiusMeters||15)),maxAccuracyMeters:Math.max(3,Math.min(20,+b.maxAccuracyMeters||5)),requiredReadings:3};
     } else if(b.action==="reset_game"){s.scores={MCU:0,HP:0};s.turns={MCU:0,HP:0};s.collections=[];s.activeTurn=null;
