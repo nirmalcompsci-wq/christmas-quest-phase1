@@ -13,7 +13,7 @@ exports.handler = async event => {
     let s=row.data||{};
     if(event.httpMethod==="GET") return reply(200,{state:s});
     if(event.httpMethod!=="POST") return reply(405,{error:"Method not allowed"});
-    const b=JSON.parse(event.body||"{}"); if(b.action==="verify_admin") return b.pin===process.env.ADMIN_PIN?reply(200,{ok:true}):reply(401,{error:"Admin PIN incorrect"}); const admin=["add_player","save_location","delete_location","import_questions","assign_gem","reset_game","full_reset","set_settings"].includes(b.action);
+    const b=JSON.parse(event.body||"{}"); if(b.action==="verify_admin") return b.pin===process.env.ADMIN_PIN?reply(200,{ok:true}):reply(401,{error:"Admin PIN incorrect"}); const admin=["add_player","save_location","delete_location","import_questions","assign_gem","reset_game","fresh_start","full_reset","set_settings"].includes(b.action);
     if(admin && b.pin!==process.env.ADMIN_PIN) return reply(401,{error:"Admin PIN incorrect"});
     if(b.action==="question_correct"){const team=b.team;if(!["MCU","HP"].includes(team))return reply(400,{error:"Invalid team"});s.scores[team]=(s.scores?.[team]||0)+100;
     } else if(b.action==="add_player"){
@@ -42,6 +42,7 @@ exports.handler = async event => {
     } else if(b.action==="set_settings"){
       s.settings={radiusMeters:Math.max(5,Math.min(30,+b.radiusMeters||15)),maxAccuracyMeters:Math.max(3,Math.min(20,+b.maxAccuracyMeters||5)),requiredReadings:3};
     } else if(b.action==="reset_game"){s.scores={MCU:0,HP:0};s.turns={MCU:0,HP:0};s.collections=[];s.activeTurn=null;
+    } else if(b.action==="fresh_start"){s.players={MCU:[],HP:[]};s.scores={MCU:0,HP:0};s.turns={MCU:0,HP:0};s.collections=[];s.activeTurn=null;
     } else if(b.action==="full_reset"){s={players:{MCU:[],HP:[]},locations:[],questions:{MCU:[],HP:[]},scores:{MCU:0,HP:0},turns:{MCU:0,HP:0},collections:[],settings:{radiusMeters:15,maxAccuracyMeters:5,requiredReadings:3}};}
     else return reply(400,{error:"Unknown action"});
     const {error:upErr}=await supabase.from("game_state").upsert({id:"main",data:s,updated_at:new Date().toISOString()});if(upErr)throw upErr;
